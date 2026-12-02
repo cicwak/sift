@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>sift</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/ui.css" />
+    <script defer src="/ui.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="logo" aria-hidden="true">☰</span><strong>sift</strong
+      ><span class="slash">/</span><span id="project"></span>
+      <button id="origin" hidden></button>
+    </header>
+    <main>
+      <nav aria-label="Дерево файлов">
+        <h2>Файлы</h2>
+        <div id="tree"></div>
+      </nav>
+      <section id="viewer">
+        <div id="crumb"></div>
+        <h1 id="title"></h1>
+        <small class="definition-hint"
+          >⌘/Ctrl + клик по имени — к определению</small
+        >
+        <span id="status" role="status"></span>
+        <div id="code" tabindex="0"></div>
+      </section>
+      <aside>
+        <h2>Связи</h2>
+        <div class="tabs">
+          <button id="out">Что использует</button
+          ><button id="inc">Откуда вызывается</button>
+        </div>
+        <div id="links"></div>
+      </aside>
+    </main>
+    <dialog id="definitions" aria-labelledby="definitions-heading">
+      <h2 id="definitions-heading">Возможные определения</h2>
+      <div id="targets"></div>
+      <form method="dialog"><button>Закрыть</button></form>
+    </dialog>
+    <dialog id="picker">
+      <h2>Выбор символа</h2>
+      <input
+        id="filter"
+        type="search"
+        placeholder="Найти символ"
+        aria-label="Найти символ"
+      />
+      <div id="choices"></div>
+    </dialog>
+  </body>
+</html>
