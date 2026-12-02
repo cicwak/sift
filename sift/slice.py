@@ -10,13 +10,18 @@ from collections import defaultdict, deque
 from dataclasses import asdict
 
 
-def select(project, selector):
+def parse_selector(selector):
     path, sep, name = selector.partition("::")
     position = None
     match = re.fullmatch(r"(.+):(\d+):(\d+)", path)
     if match and not sep:
         path, line, col = match.groups()
         position = (int(line), int(col))
+    return path, name if sep else None, position
+
+
+def select(project, selector):
+    path, name, position = parse_selector(selector)
     file = (project.root / path).resolve().relative_to(project.root).as_posix()
     if file not in project.files:
         msg = next(
@@ -61,10 +66,10 @@ def select(project, selector):
         if symbols:
             length = min(s.span.end_line - s.span.line for s in symbols)
             symbols = [s for s in symbols if s.span.end_line - s.span.line == length]
-    elif sep:
+    elif name is not None:
         exact = [s for s in symbols if s.qualified == name]
         symbols = exact or [s for s in symbols if s.name == name]
-    if (position or sep) and not symbols:
+    if (position or name is not None) and not symbols:
         raise ValueError(f"Символ не найден: {selector}")
     return file, [s.id for s in symbols]
 

@@ -12,7 +12,7 @@ from urllib.request import urlopen
 
 from sift.cli import main
 from sift.index import Project
-from sift.slice import Slice, select, short_gap_lines
+from sift.slice import Slice, parse_selector, select, short_gap_lines
 
 
 class SiftTest(unittest.TestCase):
@@ -352,6 +352,12 @@ class SiftTest(unittest.TestCase):
         )
         self.assertNotIn("unknown", labels(4))
         self.assertEqual(labels(1)["First"], {"Left"})
+
+    def test_windows_drive_is_part_of_the_selector_path(self):
+        path = r"C:\work\app.py"
+        self.assertEqual(parse_selector(path), (path, None, None))
+        self.assertEqual(parse_selector(path + "::run"), (path, "run", None))
+        self.assertEqual(parse_selector(path + ":42:3"), (path, None, (42, 3)))
 
     def test_parser_walk(self):
         self.write(

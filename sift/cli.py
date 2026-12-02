@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 import tomllib
 import webbrowser
 from dataclasses import asdict
@@ -10,7 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from .index import Project
-from .slice import Slice, select
+from .slice import Slice, parse_selector, select
 
 
 def serve(initial, candidates, analyzer, open_browser):
@@ -121,7 +122,8 @@ def main():
             if config.is_file() and not args.lang
             else {}
         )
-        suffix = Path(args.selector.split(":")[0]).suffix.lower()
+        path, symbol, position = parse_selector(args.selector)
+        suffix = Path(path).suffix.lower()
         language = (
             args.lang
             or settings.get("tool", {}).get("sift", {}).get("language")
@@ -132,7 +134,7 @@ def main():
         p = Project(root)
         file, ids = select(p, args.selector)
         analyzer = Slice(p)
-        explicit = ":" in args.selector
+        explicit = symbol is not None or position is not None
         initial = (
             analyzer.result(ids[0])
             if explicit and len(ids) == 1
@@ -144,6 +146,8 @@ def main():
             }
         )
         if args.format == "json":
+            if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
+                sys.stdout.reconfigure(encoding="utf-8")
             print(json.dumps(initial, ensure_ascii=False, indent=2))
         else:
             serve(initial, ids, analyzer, not args.no_open)
